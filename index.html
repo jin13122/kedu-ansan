@@ -172,23 +172,23 @@
                     AI 보안 개발자의 비전
                 </h3>
                 
-                <div class="space-y-6">
+                <div class="space-y-6 count-up-container">
                     <div>
                         <div class="flex justify-between mb-2">
                             <span class="font-medium text-slate-500">기존 개발자 수요</span>
-                            <span class="font-bold text-slate-500">12%</span>
+                            <span class="font-bold text-slate-500 count-up" data-target="12">0%</span>
                         </div>
                         <div class="w-full bg-slate-200 rounded-full h-5 overflow-hidden">
-                            <div class="bg-slate-400 h-full rounded-full transition-all duration-1000 ease-out w-0" data-aos="width-animation" data-aos-duration="1000" style="--target-width: 12%;"></div>
+                            <div class="bg-slate-400 h-full rounded-full transition-all duration-1000 ease-out w-0 progress-bar" data-width="12%"></div>
                         </div>
                     </div>
                     <div>
                         <div class="flex justify-between mb-2">
                             <span class="font-bold text-blue-400 text-lg">AI 보안 개발자 수요</span>
-                            <span class="font-bold text-blue-400 text-lg">88%</span>
+                            <span class="font-bold text-blue-400 text-lg count-up" data-target="88">0%</span>
                         </div>
                         <div class="w-full bg-slate-200 rounded-full h-5 overflow-hidden">
-                            <div class="bg-gradient-to-r from-blue-500 to-cyan-400 h-full rounded-full transition-all duration-1000 ease-out w-0" data-aos="width-animation" data-aos-delay="300" data-aos-duration="1500" style="--target-width: 88%;"></div>
+                            <div class="bg-gradient-to-r from-blue-500 to-cyan-400 h-full rounded-full transition-all duration-1000 ease-out w-0 progress-bar" style="transition-delay: 300ms;" data-width="88%"></div>
                         </div>
                     </div>
                 </div>
@@ -848,12 +848,7 @@ a. 「전자상거래 등에서의 소비자 보호에 관한 법률」에 따�
         });
 
         // Custom animation for progress bars
-        document.addEventListener('aos:in:width-animation', function ({ detail }) {
-            detail.style.width = detail.style.getPropertyValue('--target-width');
-        });
-        document.addEventListener('aos:out:width-animation', function ({ detail }) {
-            detail.style.width = '0%';
-        });
+        
 
         // Initialize Swiper
         var swiper = new Swiper(".mySwiper", {
@@ -873,6 +868,45 @@ a. 「전자상거래 등에서의 소비자 보호에 관한 법률」에 따�
             },
             loop: true
         });
+        
+        // Number counter animation
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    
+                        const progressBars = entry.target.querySelectorAll('.progress-bar');
+                        progressBars.forEach(bar => {
+                            setTimeout(() => {
+                                bar.style.width = bar.getAttribute('data-width');
+                            }, 100);
+                        });
+const counters = entry.target.querySelectorAll('.count-up');
+                    counters.forEach(counter => {
+                        const target = +counter.getAttribute('data-target');
+                        const duration = 1500;
+                        const increment = target / (duration / 16);
+                        let current = 0;
+                        
+                        const updateCounter = () => {
+                            current += increment;
+                            if (current < target) {
+                                counter.innerText = Math.floor(current) + '%';
+                                requestAnimationFrame(updateCounter);
+                            } else {
+                                counter.innerText = target + '%';
+                            }
+                        };
+                        updateCounter();
+                    });
+                    counterObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.count-up-container').forEach(container => {
+            counterObserver.observe(container);
+        });
+
         // Form Submission (Optimistic UI)
         function submitForm(event) {
             event.preventDefault();
